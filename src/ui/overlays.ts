@@ -163,6 +163,11 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
   settingsBackdrop.appendChild(settingsCard);
   root.appendChild(settingsBackdrop);
 
+  const guideBackdrop = el('div', 'backdrop-center interactive hidden');
+  const guideCard = el('div', 'card card-wide');
+  guideBackdrop.appendChild(guideCard);
+  root.appendChild(guideBackdrop);
+
   const pauseBackdrop = el('div', 'backdrop-center interactive hidden');
   const pauseCard = el('div', 'card');
   pauseBackdrop.appendChild(pauseCard);
@@ -306,9 +311,85 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
 
   let renderedMenuKey = '';
   let renderedSettingsKey = '';
+  let renderedGuideKey = '';
   let renderedPauseKey = '';
   let renderedScoreKey = '';
   let openedSettingsFromMenu = true;
+  let guideReturnTarget: 'menu' | 'pause' = 'menu';
+
+  function renderGuide(settings: GameSettings): void {
+    const key = settings.language;
+    if (key === renderedGuideKey) return;
+    renderedGuideKey = key;
+    const s = getStrings(settings.language);
+    guideCard.innerHTML = '';
+
+    guideCard.appendChild(el('h2', undefined, s.guideTitle));
+
+    for (const sec of s.guideSections) {
+      const sectionEl = el('section', 'guide-section');
+      sectionEl.appendChild(el('h3', undefined, sec.heading));
+
+      if (sec.paragraphs) {
+        for (const text of sec.paragraphs) {
+          sectionEl.appendChild(el('p', undefined, text));
+        }
+      }
+
+      if (sec.cards) {
+        const grid = el('div', 'guide-grid');
+        for (const card of sec.cards) {
+          const cardEl = el('div', 'guide-card');
+          cardEl.append(
+            el('div', 'guide-card-title', card.heading),
+            el('div', 'guide-card-body', card.body),
+          );
+          grid.appendChild(cardEl);
+        }
+        sectionEl.appendChild(grid);
+      }
+
+      if (sec.bullets) {
+        const list = el('ul', 'guide-list');
+        for (const item of sec.bullets) {
+          list.appendChild(el('li', undefined, item));
+        }
+        sectionEl.appendChild(list);
+      }
+
+      if (sec.note) {
+        sectionEl.appendChild(el('div', 'guide-note', sec.note));
+      }
+
+      guideCard.appendChild(sectionEl);
+    }
+
+    const actions = el('div', 'centered-actions');
+    const doneBtn = el('button', 'btn btn-primary', s.done);
+    doneBtn.type = 'button';
+    doneBtn.addEventListener('click', () => {
+      guideBackdrop.classList.add('hidden');
+      if (guideReturnTarget === 'menu') {
+        menuBackdrop.classList.remove('hidden');
+      } else {
+        pauseBackdrop.classList.remove('hidden');
+      }
+    });
+    actions.appendChild(doneBtn);
+    guideCard.appendChild(actions);
+  }
+
+  function openGuide(settings: GameSettings, from: 'menu' | 'pause'): void {
+    guideReturnTarget = from;
+    renderedGuideKey = '';
+    if (from === 'menu') {
+      menuBackdrop.classList.add('hidden');
+    } else {
+      pauseBackdrop.classList.add('hidden');
+    }
+    guideBackdrop.classList.remove('hidden');
+    renderGuide(settings);
+  }
 
   function attachCopyAction(button: HTMLButtonElement, defaultLabel: string, copiedLabel: string, getSeed?: () => string | undefined): void {
     let resetTimer: number | null = null;
@@ -382,6 +463,9 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     const startBtn = el('button', 'btn btn-primary', s.startGame);
     startBtn.type = 'button';
     startBtn.addEventListener('click', () => callbacks.onStartGame());
+    const guideBtn = el('button', 'btn', s.guide);
+    guideBtn.type = 'button';
+    guideBtn.addEventListener('click', () => openGuide(settings, 'menu'));
     const settingsBtn = el('button', 'btn', s.settings);
     settingsBtn.type = 'button';
     settingsBtn.addEventListener('click', () => {
@@ -391,7 +475,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
       settingsBackdrop.classList.remove('hidden');
       renderSettings(settings, shareState);
     });
-    actions.append(startBtn, settingsBtn);
+    actions.append(startBtn, guideBtn, settingsBtn);
     menuCard.appendChild(actions);
 
     menuCard.appendChild(el('p', 'controls-note', s.controlsSummary));
@@ -601,10 +685,13 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     const resumeBtn = el('button', 'btn btn-primary', s.resumeGame);
     resumeBtn.type = 'button';
     resumeBtn.addEventListener('click', () => callbacks.onResumeGame());
+    const guideBtn = el('button', 'btn', s.guide);
+    guideBtn.type = 'button';
+    guideBtn.addEventListener('click', () => openGuide(settings, 'pause'));
     const quitBtn = el('button', 'btn', s.quitToMenu);
     quitBtn.type = 'button';
     quitBtn.addEventListener('click', () => callbacks.onQuitToMenu());
-    actions.append(resumeBtn, quitBtn);
+    actions.append(resumeBtn, guideBtn, quitBtn);
     pauseCard.appendChild(actions);
   }
 
@@ -707,7 +794,10 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
         hudLayer.classList.add('hidden');
         pauseBackdrop.classList.add('hidden');
         scoreBackdrop.classList.add('hidden');
-        if (settingsBackdrop.classList.contains('hidden')) {
+        if (
+          settingsBackdrop.classList.contains('hidden') &&
+          guideBackdrop.classList.contains('hidden')
+        ) {
           menuBackdrop.classList.remove('hidden');
           renderStartMenu(settings, shareState);
         }
@@ -725,10 +815,13 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
       muteBtn.textContent = settings.audioEnabled ? '🔊' : '🔇';
 
       if (screen === 'paused') {
-        pauseBackdrop.classList.remove('hidden');
-        renderPause(settings);
+        if (guideBackdrop.classList.contains('hidden')) {
+          pauseBackdrop.classList.remove('hidden');
+          renderPause(settings);
+        }
       } else {
         pauseBackdrop.classList.add('hidden');
+        guideBackdrop.classList.add('hidden');
       }
 
       const isScoreOrEnd = snapshot.kind === 'Score' || snapshot.kind === 'End';

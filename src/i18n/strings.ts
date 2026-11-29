@@ -1,9 +1,25 @@
 import type { Language } from '../game/types';
 
+export interface GuideCard {
+  heading: string;
+  body: string;
+}
+
+export interface GuideSection {
+  heading: string;
+  paragraphs?: string[];
+  cards?: GuideCard[];
+  bullets?: string[];
+  note?: string;
+}
+
 export interface UIStrings {
   title: string;
   subtitle: string;
   startGame: string;
+  guide: string;
+  guideTitle: string;
+  guideSections: GuideSection[];
   settings: string;
   skipTraining: string;
   languageLabel: string;
@@ -84,6 +100,51 @@ const ENG: UIStrings = {
   title: 'Garden Game',
   subtitle: 'Practice allocentric and egocentric spatial memory in a 3D virtual garden.',
   startGame: 'Start',
+  guide: 'Guide: Allocentric vs. Egocentric',
+  guideTitle: 'Allocentric & Egocentric Processing',
+  guideSections: [
+    {
+      heading: 'Two ways to organize space',
+      paragraphs: [
+        'Before any higher-level concept enters the picture, allocentric and egocentric describe two basic perceptual ways spatial relations are organized.',
+      ],
+      cards: [
+        {
+          heading: 'Egocentric (body-indexed)',
+          body: 'Indexes locations to your own body and heading: ahead of me, behind me, to my left, to my right, close or far from where I stand.',
+        },
+        {
+          heading: 'Allocentric (environment-indexed)',
+          body: 'Preserves relations among landmarks independently of where you stand—what stays invariant when your bodily position or facing direction changes.',
+        },
+      ],
+      note: 'Neither term is a moral label (egocentric does not mean selfish; allocentric does not mean enlightened), and the split is not "subjective vs. objective." Both are relational frames; the difference is what the relations are anchored to.',
+    },
+    {
+      heading: 'How this game trains both frames',
+      bullets: [
+        '3D Garden (Encoding): You start at a new position and heading each round, then ride to two animals—one stable (stays near the same spot in the garden across rounds) and one unstable (moves each round).',
+        'Egocentric Recall (Polar Map): Place each animal relative to your starting position and facing direction.',
+        'Allocentric Recall (Overhead Map): Place each animal within the garden boundaries (black north fence at the top), independent of where you started.',
+      ],
+      note: '"Bird\'s-eye view" is a helpful metaphor, though allocentric organization does not require literally seeing from above—it is the information that survives a change in viewpoint.',
+    },
+    {
+      heading: 'Strengths, limits, and coordination',
+      paragraphs: [
+        'Neither frame is inherently better; each has different failure modes. Egocentric orientation is immediate and ready for movement, yet vulnerable when your heading drifts or becomes disoriented—much like a pilot whose inner ear is misled and must read instruments instead. An allocentric map preserves fixed environmental relations across viewpoints, while leaving out what is directly in front of you right now.',
+        'Effective navigation comes from coordinating and translating between both frames, not replacing one with the other. Beyond physical navigation, humans also run mental simulations in both modes—organizing personal perspective around one\'s own vantage point and manipulating abstract maps or relations independently of it.',
+      ],
+    },
+    {
+      heading: 'What to notice while playing',
+      bullets: [
+        'Ask what information survives when your starting position and heading change—that invariance is the allocentric frame.',
+        'Notice when you translate between frames, turning "to my right" into "east of the black fence" or back.',
+        'Compare how stable animals (fixed in the environment) and unstable animals (new each round) recruit each frame differently.',
+      ],
+    },
+  ],
   settings: 'Settings',
   skipTraining: 'Skip training',
   languageLabel: 'Language',
@@ -164,6 +225,51 @@ const GER: UIStrings = {
   title: 'Garden Game',
   subtitle: 'Üben Sie allozentrisches und egozentrisches Raumgedächtnis in einem virtuellen 3D-Garten.',
   startGame: 'Start',
+  guide: 'Leitfaden: Allozentrisch vs. Egozentrisch',
+  guideTitle: 'Allozentrische & egozentrische Verarbeitung',
+  guideSections: [
+    {
+      heading: 'Zwei Arten, Raum zu organisieren',
+      paragraphs: [
+        'Allozentrisch und egozentrisch beschreiben zunächst zwei grundlegende Wahrnehmungsformen, wie räumliche Beziehungen geordnet werden.',
+      ],
+      cards: [
+        {
+          heading: 'Egozentrisch (körperbezogen)',
+          body: 'Verankert Positionen an Ihrem eigenen Körper und Ihrer Blickrichtung: vor mir, hinter mir, links oder rechts von mir, nah oder fern von meinem Standort.',
+        },
+        {
+          heading: 'Allozentrisch (umgebungsbezogen)',
+          body: 'Bewahrt Beziehungen zwischen Orientierungspunkten unabhängig von Ihrer eigenen Position – also das, was gleich bleibt, wenn Sie sich bewegen oder drehen.',
+        },
+      ],
+      note: 'Keiner der Begriffe ist moralisch gemeint (egozentrisch heißt nicht egoistisch, allozentrisch nicht erleuchtet), und es geht nicht um „subjektiv vs. objektiv“. Beides sind Bezugssysteme – der Unterschied liegt darin, woran die Beziehungen verankert sind.',
+    },
+    {
+      heading: 'Wie das Spiel beide Systeme trainiert',
+      bullets: [
+        '3D-Garten (Einprägen): Sie starten in jeder Runde an einer neuen Position und Blickrichtung und fahren zu zwei Tieren – einem stabilen (bleibt über Runden nahe demselben Ort) und einem instabilen (wechselt jede Runde den Ort).',
+        'Egozentrischer Abruf (Polarkarte): Markieren Sie jedes Tier relativ zu Ihrer Startposition und ursprünglichen Blickrichtung.',
+        'Allozentrischer Abruf (Übersichtskarte): Markieren Sie jedes Tier im festen Gartenrahmen (schwarzer Nordzaun oben), unabhängig davon, wo Sie gestartet sind.',
+      ],
+      note: 'Die „Vogelperspektive“ ist eine hilfreiche Metapher, aber allozentrische Organisation erfordert kein buchstäbliches Sehen von oben – entscheidend ist, was bei einem Perspektivwechsel unverändert bleibt.',
+    },
+    {
+      heading: 'Stärken, Grenzen und Zusammenspiel',
+      paragraphs: [
+        'Keines der beiden Systeme ist dem anderen grundsätzlich überlegen; beide haben unterschiedliche Fehlerquellen. Egozentrische Orientierung ist unmittelbar handlungsbereit, wird aber anfällig bei Drehungen oder Desorientierung – ähnlich wie bei Pilotinnen und Piloten, die sich auf Instrumente verlassen müssen, wenn der Gleichgewichtssinn täuscht. Eine allozentrische Karte bewahrt stabile Umgebungsbeziehungen, lässt aber aus, was gerade direkt vor Ihnen liegt.',
+        'Gute Orientierung entsteht durch das Zusammenspiel und Übersetzen zwischen beiden Rahmen, nicht durch das Ersetzen eines Systems. Über räumliche Navigation hinaus nutzt das menschliche Denken beide Modi auch in gedanklicher Simulation – sowohl aus der eigenen Perspektive als auch auf einer abstrakten, standortunabhängigen Karte von Beziehungen.',
+      ],
+    },
+    {
+      heading: 'Worauf Sie beim Spielen achten können',
+      bullets: [
+        'Achten Sie darauf, welche Information erhalten bleibt, wenn sich Ihre Startposition und Blickrichtung ändern – genau diese Invarianz bildet den allozentrischen Rahmen.',
+        'Beobachten Sie den Wechsel zwischen den Rahmen: wie aus „rechts von mir“ ein „östlich des schwarzen Zauns“ wird und umgekehrt.',
+        'Vergleichen Sie, wie stabile Tiere (fester Ort in der Umgebung) und instabile Tiere (jede Runde neu) beide Systeme unterschiedlich ansprechen.',
+      ],
+    },
+  ],
   settings: 'Einstellungen',
   skipTraining: 'Übung überspringen',
   languageLabel: 'Sprache',
