@@ -2,6 +2,8 @@
 
 A static, browser-based Three.js implementation of the [Bonn Spatial Memory Lab Garden Game](https://github.com/BonnSpatialMemoryLab/GardenGameTask) for practicing and exploring allocentric and egocentric spatial memory systems without lab hardware or installation.
 
+Play online: [https://namjul.github.io/garden-game/](https://namjul.github.io/garden-game/)
+
 ## Features
 
 - **Faithful 3D Garden Encoding:** Navigate a 20 × 20 virtual-unit fenced meadow (black north fence, three brown fences, three intramaze landmark trees, uniform horizon, steering bicycle handlebars) to encounter two animals per round (one stable location, one unstable location).
