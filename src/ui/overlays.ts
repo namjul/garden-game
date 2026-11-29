@@ -479,6 +479,15 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     menuCard.appendChild(actions);
 
     menuCard.appendChild(el('p', 'controls-note', s.controlsSummary));
+
+    const licenseFooter = el('p', 'license-footer');
+    licenseFooter.append(document.createTextNode(s.licenseFooterPrefix));
+    const sourceLink = el('a', undefined, s.sourceCodeLink);
+    sourceLink.href = 'https://github.com/namjul/garden-game';
+    sourceLink.target = '_blank';
+    sourceLink.rel = 'noopener noreferrer';
+    licenseFooter.appendChild(sourceLink);
+    menuCard.appendChild(licenseFooter);
   }
 
   function renderSettings(settings: GameSettings, shareState: ShareUIState): void {

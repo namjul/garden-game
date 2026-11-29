@@ -94,6 +94,8 @@ export interface UIStrings {
   sessionSeedLabel: (seed: string) => string;
   replaySameSeed: string;
   newRandomSession: string;
+  licenseFooterPrefix: string;
+  sourceCodeLink: string;
 }
 
 const ENG: UIStrings = {
@@ -219,6 +221,8 @@ const ENG: UIStrings = {
   sessionSeedLabel: (seed) => `Session seed: ${seed}`,
   replaySameSeed: 'Replay same seed',
   newRandomSession: 'New random',
+  licenseFooterPrefix: 'Adapted from Bonn Spatial Memory Lab Garden Game · GPL-3.0 · ',
+  sourceCodeLink: 'Source & License',
 };
 
 const GER: UIStrings = {
@@ -344,6 +348,8 @@ const GER: UIStrings = {
   sessionSeedLabel: (seed) => `Sitzungs-Seed: ${seed}`,
   replaySameSeed: 'Gleichen Seed wiederholen',
   newRandomSession: 'Neu (zufällig)',
+  licenseFooterPrefix: 'Adaptiert vom Garden Game (Bonn Spatial Memory Lab) · GPL-3.0 · ',
+  sourceCodeLink: 'Quellcode & Lizenz',
 };
 
 export function getStrings(language: Language): UIStrings {

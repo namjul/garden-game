@@ -50,4 +50,4 @@ bash scripts/convert-audio.sh
 
 Licensed under the GNU General Public License v3.0 ([LICENSE](LICENSE)).
 
-Adapted from the Garden Game task created by the Bonn Spatial Memory Lab (Laura Nett, Tim A. Guth, Philipp K. Büchel, and Lukas Kunz, Department of Epileptology, University Hospital Bonn). Research-specific features (Subject ID configuration files, MATLAB/DAQ triggers, phototransistor triggers, Tobii eye tracking, and frame-level log files) were removed for general browser practice.
+Original Garden Game task © 2024–2025 Bonn Spatial Memory Lab (Laura Nett, Tim A. Guth, Philipp K. Büchel, and Lukas Kunz, Department of Epileptology, University Hospital Bonn). Browser adaptation modified in 2026: ported from Unity/C# and MATLAB to TypeScript/Three.js, with research-specific features (Subject ID configuration files, MATLAB/DAQ triggers, phototransistor triggers, Tobii eye tracking, and frame-level log files) removed and shareable seeded sessions plus an in-game guide added.

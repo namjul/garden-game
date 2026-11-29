@@ -210,6 +210,21 @@ body {
   text-align: center;
 }
 
+.license-footer {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 32, 25, 0.08);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #627366;
+  text-align: center;
+}
+
+.license-footer a {
+  color: #1d592e;
+  text-decoration: underline;
+}
+
 .setting-group {
   margin-bottom: 14px;
   padding-bottom: 14px;
