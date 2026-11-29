@@ -1,12 +1,14 @@
 import './styles.css';
+import { createSeededRng, generateRandomSeed } from './game/rng';
 import { createGameController, type GameController } from './game/session';
+import { buildShareUrl, parseShareParams, type SharedSessionParams } from './game/shareUrl';
 import { generateSession } from './game/trialGenerator';
 import { DEFAULT_SETTINGS, type GameSettings } from './game/types';
 import { createAudioManager } from './io/audio';
 import { createInputManager } from './io/input';
 import { loadSettings, saveSettings } from './io/settingsStorage';
 import { createGardenRenderer, renderMenuPreview } from './scene/gardenRenderer';
-import { createUI, type ScreenMode } from './ui/overlays';
+import { createUI, type ScreenMode, type ShareUIState } from './ui/overlays';
 
 const viewportEl = document.getElementById('viewport');
 const uiRootEl = document.getElementById('ui-root');
@@ -15,13 +17,58 @@ if (!viewportEl || !uiRootEl) {
   throw new Error('Missing #viewport or #ui-root container');
 }
 
-let settings: GameSettings = loadSettings();
+let savedSettings: GameSettings = loadSettings();
+let sharedSession: SharedSessionParams | null = parseShareParams(window.location.search);
+let customSeed: string = sharedSession?.seed ?? '';
+let activeSessionSeed = '';
 let screen: ScreenMode = 'menu';
 let controller: GameController | null = null;
 
+function effectiveSettings(): GameSettings {
+  if (!sharedSession) {
+    return savedSettings;
+  }
+  return {
+    ...savedSettings,
+    ...sharedSession.overrides,
+  };
+}
+
+function shareUIState(): ShareUIState {
+  return {
+    customSeed,
+    activeSessionSeed,
+    isFromSharedUrl: sharedSession !== null,
+  };
+}
+
+function clearBrowserQuery(): void {
+  if (!window.location.search) {
+    return;
+  }
+  const clean = new URL(window.location.href);
+  clean.search = '';
+  window.history.replaceState(null, '', clean.toString());
+}
+
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand('copy');
+  document.body.removeChild(textarea);
+}
+
 const renderer = createGardenRenderer(viewportEl);
 const audio = createAudioManager();
-audio.setConfig(settings.audioEnabled, settings.ambientEnabled, settings.volume);
+audio.setConfig(savedSettings.audioEnabled, savedSettings.ambientEnabled, savedSettings.volume);
 
 const input = createInputManager(viewportEl, {
   onEscape() {
@@ -43,13 +90,21 @@ const input = createInputManager(viewportEl, {
   },
 });
 
-function startNewSession(): void {
+function startNewSession(seedOverride?: string): void {
   audio.unlock();
   audio.stopAll();
   audio.playClick();
   input.clear();
-  const session = generateSession(settings);
-  controller = createGameController(session, settings);
+
+  const chosenSeed =
+    seedOverride !== undefined
+      ? seedOverride.trim() || generateRandomSeed()
+      : customSeed.trim() || generateRandomSeed();
+
+  activeSessionSeed = chosenSeed;
+  const runSettings = effectiveSettings();
+  const session = generateSession(runSettings, createSeededRng(chosenSeed));
+  controller = createGameController(session, runSettings);
   screen = 'playing';
 }
 
@@ -64,14 +119,62 @@ function quitToMenu(): void {
 const ui = createUI(uiRootEl, {
   onStartGame: startNewSession,
   onUpdateSettings(next) {
-    settings = next;
-    saveSettings(settings);
-    audio.setConfig(settings.audioEnabled, settings.ambientEnabled, settings.volume);
+    if (sharedSession) {
+      const current = effectiveSettings();
+      const localOnlyChange =
+        next.numTrials === current.numTrials &&
+        next.retrievalMode === current.retrievalMode &&
+        next.adaptiveScoring === current.adaptiveScoring &&
+        next.enforceStartLock === current.enforceStartLock;
+      if (localOnlyChange) {
+        savedSettings = {
+          ...savedSettings,
+          language: next.language,
+          skipTraining: next.skipTraining,
+          scoreFrequency: next.scoreFrequency,
+          audioEnabled: next.audioEnabled,
+          ambientEnabled: next.ambientEnabled,
+          volume: next.volume,
+        };
+        saveSettings(savedSettings);
+        audio.setConfig(savedSettings.audioEnabled, savedSettings.ambientEnabled, savedSettings.volume);
+        return;
+      }
+      sharedSession = null;
+      clearBrowserQuery();
+    }
+    savedSettings = { ...next };
+    saveSettings(savedSettings);
+    audio.setConfig(savedSettings.audioEnabled, savedSettings.ambientEnabled, savedSettings.volume);
+  },
+  onUpdateCustomSeed(seed) {
+    customSeed = seed.trim().slice(0, 32);
+    if (sharedSession && customSeed !== sharedSession.seed) {
+      sharedSession = null;
+      clearBrowserQuery();
+    }
+  },
+  onClearSharedSession() {
+    sharedSession = null;
+    customSeed = '';
+    clearBrowserQuery();
+  },
+  async onCopyShareLink(seed) {
+    const usedSeed = (seed ?? customSeed).trim() || generateRandomSeed();
+    if (!seed && !customSeed.trim()) {
+      customSeed = usedSeed;
+    }
+    const url = buildShareUrl(window.location.href, usedSeed, effectiveSettings());
+    await copyText(url);
+    return usedSeed;
   },
   onResetSettings() {
-    settings = { ...DEFAULT_SETTINGS };
-    saveSettings(settings);
-    audio.setConfig(settings.audioEnabled, settings.ambientEnabled, settings.volume);
+    sharedSession = null;
+    customSeed = '';
+    clearBrowserQuery();
+    savedSettings = { ...DEFAULT_SETTINGS };
+    saveSettings(savedSettings);
+    audio.setConfig(savedSettings.audioEnabled, savedSettings.ambientEnabled, savedSettings.volume);
   },
   onConfirmAction() {
     audio.playClick();
@@ -104,9 +207,9 @@ const ui = createUI(uiRootEl, {
   },
   onQuitToMenu: quitToMenu,
   onToggleMute() {
-    settings = { ...settings, audioEnabled: !settings.audioEnabled };
-    saveSettings(settings);
-    audio.setConfig(settings.audioEnabled, settings.ambientEnabled, settings.volume);
+    savedSettings = { ...savedSettings, audioEnabled: !savedSettings.audioEnabled };
+    saveSettings(savedSettings);
+    audio.setConfig(savedSettings.audioEnabled, savedSettings.ambientEnabled, savedSettings.volume);
   },
   onTouchSteering(forward, turn) {
     input.setTouchSteering(forward, turn);
@@ -127,11 +230,12 @@ function frame(nowMs: number): void {
   const dt = Math.min(0.1, Math.max(0, (nowMs - lastFrameMs) / 1000));
   lastFrameMs = nowMs;
   const elapsedSec = (nowMs - startMs) / 1000;
+  const currentSettings = effectiveSettings();
 
   if (screen === 'menu' || !controller) {
     input.setActiveKind('Menu');
     renderMenuPreview(renderer, elapsedSec);
-    ui.sync('menu', settings, null, input.isTouchDevice(), null, null);
+    ui.sync('menu', currentSettings, shareUIState(), null, input.isTouchDevice(), null, null);
   } else {
     if (screen === 'playing') {
       const currentSnap = controller.getSnapshot();
@@ -142,7 +246,7 @@ function frame(nowMs: number): void {
         if (ev.type === 'playAnimalSound') {
           audio.playAnimal(ev.animalId);
         } else if (ev.type === 'playExplanation') {
-          audio.playExplanation(settings.language, ev.index);
+          audio.playExplanation(currentSettings.language, ev.index);
         } else if (ev.type === 'playScoreSound') {
           audio.playScore();
         } else if (ev.type === 'sceneChanged') {
@@ -162,7 +266,15 @@ function frame(nowMs: number): void {
       liveSnap.kind === 'AllocentricRetrieval' ? renderer.getAllocentricAnchors() : null;
     const egoAnchors =
       liveSnap.kind === 'EgocentricRetrieval' ? renderer.getEgocentricAnchors() : null;
-    ui.sync(screen, settings, liveSnap, input.isTouchDevice(), alloAnchors, egoAnchors);
+    ui.sync(
+      screen,
+      currentSettings,
+      shareUIState(),
+      liveSnap,
+      input.isTouchDevice(),
+      alloAnchors,
+      egoAnchors,
+    );
   }
 
   requestAnimationFrame(frame);

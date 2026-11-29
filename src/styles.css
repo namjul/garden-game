@@ -583,3 +583,44 @@ body {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+.shared-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: #e5f4e9;
+  border: 1px solid rgba(35, 107, 56, 0.28);
+  color: #174925;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.seed-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.text-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(22, 32, 25, 0.22);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #162019;
+  background: #ffffff;
+}
+
+.seed-meta {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: #4f6155;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}

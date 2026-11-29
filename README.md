@@ -9,7 +9,7 @@ Play online: [https://namjul.github.io/garden-game/](https://namjul.github.io/ga
 - **Faithful 3D Garden Encoding:** Navigate a 20 × 20 virtual-unit fenced meadow (black north fence, three brown fences, three intramaze landmark trees, uniform horizon, steering bicycle handlebars) to encounter two animals per round (one stable location, one unstable location).
 - **Allocentric & Egocentric Recall:** Recall each animal on a bird's-eye allocentric square map (N/S/E/W) and a start-relative polar egocentric map (Ahead/Behind/Left/Right, Close/Far), with 2-second true-location feedback and exact analytical surrogate-ranked scoring.
 - **Bilingual Text & Audio (EN/DE):** Includes English and German UI, animal sounds for all 14 species, ambient garden audio, and the 5-part spoken practice tutorial (Trial 0).
-- **Configurable Settings:** Toggle original defaults (60 rounds, 3-second start hold, adaptive score adjustment, score screen every 4 rounds) or customize shorter practice runs, retrieval mode filters, and audio levels.
+- **Configurable Settings & Shareable Seeds:** Toggle original defaults (60 rounds, 3-second start hold, adaptive score adjustment, score screen every 4 rounds) or share a `?seed=...` URL so two players run the exact same trial sequence.
 - **Desktop & Mobile Ready:** Keyboard/mouse primary controls with responsive touch joystick and tap-to-place map controls on mobile browsers. Pure static build with zero backend dependencies.
 
 ## Controls

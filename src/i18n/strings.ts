@@ -68,6 +68,16 @@ export interface UIStrings {
   resetDefaults: string;
   done: string;
   feedbackPoints: (pts: number) => string;
+  sharedBanner: (seed: string, rounds: number) => string;
+  clearShared: string;
+  settingSeed: string;
+  settingSeedPlaceholder: string;
+  settingSeedHint: string;
+  copyShareLink: string;
+  linkCopied: string;
+  sessionSeedLabel: (seed: string) => string;
+  replaySameSeed: string;
+  newRandomSession: string;
 }
 
 const ENG: UIStrings = {
@@ -138,6 +148,16 @@ const ENG: UIStrings = {
   resetDefaults: 'Reset defaults',
   done: 'Done',
   feedbackPoints: (pts) => `+${pts}`,
+  sharedBanner: (seed, rounds) => `Shared session · Seed ${seed} · ${rounds} rounds`,
+  clearShared: 'Clear',
+  settingSeed: 'Session seed (optional)',
+  settingSeedPlaceholder: 'Random each game',
+  settingSeedHint: 'Enter a seed or copy a link so two players run the exact same trial sequence.',
+  copyShareLink: 'Copy link',
+  linkCopied: 'Copied',
+  sessionSeedLabel: (seed) => `Session seed: ${seed}`,
+  replaySameSeed: 'Replay same seed',
+  newRandomSession: 'New random',
 };
 
 const GER: UIStrings = {
@@ -208,6 +228,16 @@ const GER: UIStrings = {
   resetDefaults: 'Standardwerte',
   done: 'Fertig',
   feedbackPoints: (pts) => `+${pts}`,
+  sharedBanner: (seed, rounds) => `Geteilte Sitzung · Seed ${seed} · ${rounds} Runden`,
+  clearShared: 'Zurücksetzen',
+  settingSeed: 'Sitzungs-Seed (optional)',
+  settingSeedPlaceholder: 'Zufällig pro Spiel',
+  settingSeedHint: 'Seed eingeben oder Link kopieren, damit zwei Personen exakt dieselben Durchgänge spielen.',
+  copyShareLink: 'Link kopieren',
+  linkCopied: 'Kopiert',
+  sessionSeedLabel: (seed) => `Sitzungs-Seed: ${seed}`,
+  replaySameSeed: 'Gleichen Seed wiederholen',
+  newRandomSession: 'Neu (zufällig)',
 };
 
 export function getStrings(language: Language): UIStrings {

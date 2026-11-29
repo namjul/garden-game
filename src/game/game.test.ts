@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createSeededRng, generateRandomSeed } from './rng';
 import {
   allocentricToEgocentricMap,
   computeMemoryPoints,
@@ -9,6 +10,7 @@ import {
   rankedDropErrorEgo,
 } from './scoring';
 import { createGameController, type FrameInput } from './session';
+import { buildShareUrl, parseShareParams } from './shareUrl';
 import { generateSession } from './trialGenerator';
 import {
   ARENA_HALF_EDGE,
@@ -343,5 +345,65 @@ describe('game state machine', () => {
 
     ctrl.tick(0.05, { ...IDLE_INPUT, confirmPressed: true });
     expect(ctrl.getSnapshot().encoding.subPhase).toBe('navigating');
+  });
+});
+
+describe('seeded sessions and share URLs', () => {
+  it('produces identical sessions across calls for the same string seed', () => {
+    const a = generateSession(DEFAULT_SETTINGS, createSeededRng('bonn-42'));
+    const b = generateSession(DEFAULT_SETTINGS, createSeededRng('bonn-42'));
+    const c = generateSession(DEFAULT_SETTINGS, createSeededRng('bonn-43'));
+
+    expect(a).toEqual(b);
+    expect(a.trees).not.toEqual(c.trees);
+  });
+
+  it('keeps trials 1..N identical regardless of skipTraining', () => {
+    const withPractice = generateSession(
+      { ...DEFAULT_SETTINGS, numTrials: 6, skipTraining: false },
+      createSeededRng('shared-1'),
+    );
+    const withoutPractice = generateSession(
+      { ...DEFAULT_SETTINGS, numTrials: 6, skipTraining: true },
+      createSeededRng('shared-1'),
+    );
+
+    expect(withPractice.trees).toEqual(withoutPractice.trees);
+    expect(withPractice.periods.filter((p) => p.trialIdx >= 1)).toEqual(
+      withoutPractice.periods.filter((p) => p.trialIdx >= 1),
+    );
+  });
+
+  it('encodes only non-default session params and round-trips cleanly', () => {
+    const defaultUrl = buildShareUrl(
+      'https://namjul.github.io/garden-game/?old=1#hash',
+      'k7m2p9',
+      DEFAULT_SETTINGS,
+    );
+    expect(defaultUrl).toBe('https://namjul.github.io/garden-game/?seed=k7m2p9');
+
+    const parsedDefault = parseShareParams(new URL(defaultUrl).search);
+    expect(parsedDefault).toEqual({ seed: 'k7m2p9', overrides: {} });
+
+    const customUrl = buildShareUrl('https://namjul.github.io/garden-game/', '42', {
+      numTrials: 12,
+      retrievalMode: 'egocentric',
+      adaptiveScoring: false,
+      enforceStartLock: false,
+    });
+    const parsedCustom = parseShareParams(new URL(customUrl).search);
+    expect(parsedCustom).toEqual({
+      seed: '42',
+      overrides: {
+        numTrials: 12,
+        retrievalMode: 'egocentric',
+        adaptiveScoring: false,
+        enforceStartLock: false,
+      },
+    });
+
+    expect(parseShareParams('')).toBeNull();
+    expect(parseShareParams('?trials=12')).toBeNull();
+    expect(generateRandomSeed(6, createSeededRng('seed-gen'))).toHaveLength(6);
   });
 });

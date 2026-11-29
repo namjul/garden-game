@@ -13,9 +13,18 @@ import type { AllocentricAnchors, EgocentricAnchors, ProjectedAnchor } from '../
 
 export type ScreenMode = 'menu' | 'settings' | 'playing' | 'paused';
 
+export interface ShareUIState {
+  customSeed: string;
+  activeSessionSeed: string;
+  isFromSharedUrl: boolean;
+}
+
 export interface UICallbacks {
-  onStartGame: () => void;
+  onStartGame: (seedOverride?: string) => void;
   onUpdateSettings: (next: GameSettings) => void;
+  onUpdateCustomSeed: (seed: string) => void;
+  onClearSharedSession: () => void;
+  onCopyShareLink: (seed?: string) => Promise<string>;
   onResetSettings: () => void;
   onConfirmAction: () => void;
   onSkipAudio: () => void;
@@ -31,6 +40,7 @@ export interface UIController {
   sync(
     screen: ScreenMode,
     settings: GameSettings,
+    shareState: ShareUIState,
     snapshot: GameSnapshot | null,
     isTouch: boolean,
     alloAnchors: AllocentricAnchors | null,
@@ -300,14 +310,48 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
   let renderedScoreKey = '';
   let openedSettingsFromMenu = true;
 
-  function renderStartMenu(settings: GameSettings): void {
-    const key = `${settings.language}:${settings.skipTraining}:${settings.numTrials}`;
+  function attachCopyAction(button: HTMLButtonElement, defaultLabel: string, copiedLabel: string, getSeed?: () => string | undefined): void {
+    let resetTimer: number | null = null;
+    button.addEventListener('click', () => {
+      callbacks
+        .onCopyShareLink(getSeed ? getSeed() : undefined)
+        .then(() => {
+          button.textContent = copiedLabel;
+          if (resetTimer !== null) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            button.textContent = defaultLabel;
+          }, 1800);
+        })
+        .catch(() => {});
+    });
+  }
+
+  function renderStartMenu(settings: GameSettings, shareState: ShareUIState): void {
+    const key = `${settings.language}:${settings.skipTraining}:${settings.numTrials}:${shareState.customSeed}:${shareState.isFromSharedUrl}`;
     if (key === renderedMenuKey) return;
     renderedMenuKey = key;
     const s = getStrings(settings.language);
     menuCard.innerHTML = '';
 
     menuCard.append(el('h1', undefined, s.title), el('p', 'subtitle', s.subtitle));
+
+    if (shareState.isFromSharedUrl && shareState.customSeed) {
+      const banner = el('div', 'shared-banner');
+      banner.appendChild(el('span', undefined, s.sharedBanner(shareState.customSeed, settings.numTrials)));
+      const clearBtn = el('button', 'btn btn-subtle', s.clearShared);
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', () => callbacks.onClearSharedSession());
+      banner.appendChild(clearBtn);
+      menuCard.appendChild(banner);
+    } else if (shareState.customSeed) {
+      const banner = el('div', 'shared-banner');
+      banner.appendChild(el('span', undefined, s.sessionSeedLabel(shareState.customSeed)));
+      const copyBtn = el('button', 'btn btn-subtle', s.copyShareLink);
+      copyBtn.type = 'button';
+      attachCopyAction(copyBtn, s.copyShareLink, s.linkCopied, () => shareState.customSeed);
+      banner.appendChild(copyBtn);
+      menuCard.appendChild(banner);
+    }
 
     const langRow = el('div', 'segmented');
     const engBtn = el('button', `btn ${settings.language === 'ENG' ? 'btn-active' : ''}`, s.english);
@@ -345,7 +389,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
       renderedSettingsKey = '';
       menuBackdrop.classList.add('hidden');
       settingsBackdrop.classList.remove('hidden');
-      renderSettings(settings);
+      renderSettings(settings, shareState);
     });
     actions.append(startBtn, settingsBtn);
     menuCard.appendChild(actions);
@@ -353,8 +397,8 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     menuCard.appendChild(el('p', 'controls-note', s.controlsSummary));
   }
 
-  function renderSettings(settings: GameSettings): void {
-    const key = JSON.stringify(settings);
+  function renderSettings(settings: GameSettings, shareState: ShareUIState): void {
+    const key = `${JSON.stringify(settings)}:${shareState.customSeed}`;
     if (key === renderedSettingsKey) return;
     renderedSettingsKey = key;
     const s = getStrings(settings.language);
@@ -365,7 +409,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     const update = (patch: Partial<GameSettings>) => {
       const next = { ...settings, ...patch };
       callbacks.onUpdateSettings(next);
-      renderSettings(next);
+      renderSettings(next, shareState);
     };
 
     const langGroup = el('div', 'setting-group');
@@ -497,12 +541,41 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     audioGroup.append(audioRow, ambRow, volLabel, volRange);
     settingsCard.appendChild(audioGroup);
 
+    const seedGroup = el('div', 'setting-group');
+    seedGroup.appendChild(el('div', 'setting-label', s.settingSeed));
+    const seedRow = el('div', 'seed-row');
+    const seedInput = el('input', 'text-input');
+    seedInput.type = 'text';
+    seedInput.maxLength = 32;
+    seedInput.placeholder = s.settingSeedPlaceholder;
+    seedInput.value = shareState.customSeed;
+    seedInput.addEventListener('input', () => {
+      callbacks.onUpdateCustomSeed(seedInput.value);
+    });
+    const copySeedBtn = el('button', 'btn', s.copyShareLink);
+    copySeedBtn.type = 'button';
+    copySeedBtn.addEventListener('click', () => {
+      callbacks
+        .onCopyShareLink(seedInput.value.trim() || undefined)
+        .then((usedSeed) => {
+          seedInput.value = usedSeed;
+          copySeedBtn.textContent = s.linkCopied;
+          window.setTimeout(() => {
+            copySeedBtn.textContent = s.copyShareLink;
+          }, 1800);
+        })
+        .catch(() => {});
+    });
+    seedRow.append(seedInput, copySeedBtn);
+    seedGroup.append(seedRow, el('p', 'setting-hint', s.settingSeedHint));
+    settingsCard.appendChild(seedGroup);
+
     const footer = el('div', 'settings-footer');
     const resetBtn = el('button', 'btn', s.resetDefaults);
     resetBtn.type = 'button';
     resetBtn.addEventListener('click', () => {
       callbacks.onResetSettings();
-      renderSettings({ ...DEFAULT_SETTINGS });
+      renderSettings({ ...DEFAULT_SETTINGS }, { ...shareState, customSeed: '', isFromSharedUrl: false });
     });
     const doneBtn = el('button', 'btn btn-primary', s.done);
     doneBtn.type = 'button';
@@ -535,8 +608,12 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     pauseCard.appendChild(actions);
   }
 
-  function renderScoreScreen(settings: GameSettings, snapshot: GameSnapshot): void {
-    const key = `${settings.language}:${snapshot.kind}:${snapshot.periodIdx}:${snapshot.playerScore}:${snapshot.records.length}:${snapshot.explanationPlaying}`;
+  function renderScoreScreen(
+    settings: GameSettings,
+    shareState: ShareUIState,
+    snapshot: GameSnapshot,
+  ): void {
+    const key = `${settings.language}:${snapshot.kind}:${snapshot.periodIdx}:${snapshot.playerScore}:${snapshot.records.length}:${snapshot.explanationPlaying}:${shareState.activeSessionSeed}`;
     if (key === renderedScoreKey) return;
     renderedScoreKey = key;
     const s = getStrings(settings.language);
@@ -565,15 +642,29 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
         scoreCard.appendChild(stats);
       }
 
+      if (shareState.activeSessionSeed) {
+        scoreCard.appendChild(
+          el('p', 'seed-meta', s.sessionSeedLabel(shareState.activeSessionSeed)),
+        );
+      }
+
       scoreCard.appendChild(el('p', 'subtitle', s.completedThanks));
       const actions = el('div', 'centered-actions');
-      const againBtn = el('button', 'btn btn-primary', s.playAgain);
-      againBtn.type = 'button';
-      againBtn.addEventListener('click', () => callbacks.onStartGame());
+      const copyBtn = el('button', 'btn', s.copyShareLink);
+      copyBtn.type = 'button';
+      attachCopyAction(copyBtn, s.copyShareLink, s.linkCopied, () => shareState.activeSessionSeed);
+      const replayBtn = el('button', 'btn btn-primary', s.replaySameSeed);
+      replayBtn.type = 'button';
+      replayBtn.addEventListener('click', () =>
+        callbacks.onStartGame(shareState.activeSessionSeed),
+      );
+      const newRandBtn = el('button', 'btn', s.newRandomSession);
+      newRandBtn.type = 'button';
+      newRandBtn.addEventListener('click', () => callbacks.onStartGame(''));
       const menuBtn = el('button', 'btn', s.mainMenu);
       menuBtn.type = 'button';
       menuBtn.addEventListener('click', () => callbacks.onQuitToMenu());
-      actions.append(againBtn, menuBtn);
+      actions.append(copyBtn, replayBtn, newRandBtn, menuBtn);
       scoreCard.appendChild(actions);
       return;
     }
@@ -603,6 +694,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
     sync(
       screen: ScreenMode,
       settings: GameSettings,
+      shareState: ShareUIState,
       snapshot: GameSnapshot | null,
       isTouch: boolean,
       alloAnchors: AllocentricAnchors | null,
@@ -617,7 +709,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
         scoreBackdrop.classList.add('hidden');
         if (settingsBackdrop.classList.contains('hidden')) {
           menuBackdrop.classList.remove('hidden');
-          renderStartMenu(settings);
+          renderStartMenu(settings, shareState);
         }
         return;
       }
@@ -642,7 +734,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
       const isScoreOrEnd = snapshot.kind === 'Score' || snapshot.kind === 'End';
       if (isScoreOrEnd) {
         scoreBackdrop.classList.remove('hidden');
-        renderScoreScreen(settings, snapshot);
+        renderScoreScreen(settings, shareState, snapshot);
       } else {
         scoreBackdrop.classList.add('hidden');
       }
