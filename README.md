@@ -2,7 +2,7 @@
 
 A static, browser-based Three.js implementation of the [Bonn Spatial Memory Lab Garden Game](https://github.com/BonnSpatialMemoryLab/GardenGameTask) for practicing and exploring allocentric and egocentric spatial memory systems without lab hardware or installation.
 
-Play online: [https://namjul.github.io/garden-game/](https://namjul.github.io/garden-game/)
+Play online: [https://garden-game-e0m.pages.dev/](https://garden-game-e0m.pages.dev/)
 
 ## Features
 

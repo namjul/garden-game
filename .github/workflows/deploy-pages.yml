@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy GitHub Pages Redirect
 
 on:
   push:
@@ -26,10 +26,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Prepare redirect bundle
+        env:
+          TARGET_URL: ${{ vars.CLOUDFLARE_PAGES_URL || 'https://garden-game-e0m.pages.dev' }}
+        run: |
+          mkdir -p redirect-dist
+          sed "s|__TARGET_URL__|${TARGET_URL}|g" redirect/index.html > redirect-dist/index.html
+          cp redirect-dist/index.html redirect-dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: redirect-dist
 
   deploy:
     environment:
