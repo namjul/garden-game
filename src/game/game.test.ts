@@ -388,7 +388,7 @@ describe('seeded sessions and share URLs', () => {
     const customUrl = buildShareUrl('https://namjul.github.io/garden-game/', '42', {
       numTrials: 12,
       retrievalMode: 'egocentric',
-      adaptiveScoring: false,
+      adaptiveScoring: true,
       enforceStartLock: false,
     });
     const parsedCustom = parseShareParams(new URL(customUrl).search);
@@ -397,7 +397,7 @@ describe('seeded sessions and share URLs', () => {
       overrides: {
         numTrials: 12,
         retrievalMode: 'egocentric',
-        adaptiveScoring: false,
+        adaptiveScoring: true,
         enforceStartLock: false,
       },
     });

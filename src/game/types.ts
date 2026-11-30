@@ -28,7 +28,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   numTrials: 60,
   scoreFrequency: 4,
   enforceStartLock: true,
-  adaptiveScoring: true,
+  adaptiveScoring: false,
   retrievalMode: 'both',
   audioEnabled: true,
   ambientEnabled: true,

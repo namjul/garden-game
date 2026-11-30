@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, type GameSettings, type Language, type RetrievalMode } from '../game/types';
 
-const STORAGE_KEY = 'garden-game-settings-v1';
+const STORAGE_KEY = 'garden-game-settings-v2';
+const LEGACY_STORAGE_KEY = 'garden-game-settings-v1';
 
 function isLanguage(val: unknown): val is Language {
   return val === 'ENG' || val === 'GER';
@@ -12,12 +13,13 @@ function isRetrievalMode(val: unknown): val is RetrievalMode {
 
 export function loadSettings(): GameSettings {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+    const raw = rawV2 ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) {
       return { ...DEFAULT_SETTINGS };
     }
     const parsed = JSON.parse(raw) as Partial<GameSettings>;
-    return {
+    const migrated: GameSettings = {
       language: isLanguage(parsed.language) ? parsed.language : DEFAULT_SETTINGS.language,
       skipTraining:
         typeof parsed.skipTraining === 'boolean'
@@ -36,7 +38,7 @@ export function loadSettings(): GameSettings {
           ? parsed.enforceStartLock
           : DEFAULT_SETTINGS.enforceStartLock,
       adaptiveScoring:
-        typeof parsed.adaptiveScoring === 'boolean'
+        rawV2 !== null && typeof parsed.adaptiveScoring === 'boolean'
           ? parsed.adaptiveScoring
           : DEFAULT_SETTINGS.adaptiveScoring,
       retrievalMode: isRetrievalMode(parsed.retrievalMode)
@@ -55,6 +57,10 @@ export function loadSettings(): GameSettings {
           ? Math.max(0, Math.min(1, parsed.volume))
           : DEFAULT_SETTINGS.volume,
     };
+    if (rawV2 === null) {
+      saveSettings(migrated);
+    }
+    return migrated;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
