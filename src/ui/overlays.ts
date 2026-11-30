@@ -25,6 +25,7 @@ export interface UICallbacks {
   onUpdateCustomSeed: (seed: string) => void;
   onClearSharedSession: () => void;
   onCopyShareLink: (seed?: string) => Promise<string>;
+  onGuideOpened: () => void;
   onResetSettings: () => void;
   onConfirmAction: () => void;
   onSkipAudio: () => void;
@@ -380,6 +381,7 @@ export function createUI(root: HTMLElement, callbacks: UICallbacks): UIControlle
   }
 
   function openGuide(settings: GameSettings, from: 'menu' | 'pause'): void {
+    callbacks.onGuideOpened();
     guideReturnTarget = from;
     renderedGuideKey = '';
     if (from === 'menu') {

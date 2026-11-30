@@ -1,2 +1,25 @@
 [tools]
 node = "24"
+"aqua:tursodatabase/turso-cli" = "latest"
+age = "latest"
+fnox = "latest"
+
+[tasks.dev]
+description = "Run Vite dev server"
+run = "npm run dev"
+
+[tasks.build]
+description = "Typecheck and build static bundle"
+run = "npm run build"
+
+[tasks.test]
+description = "Run Vitest suite"
+run = "npm test"
+
+[tasks."usage:report"]
+description = "Run SQL usage reports against Turso (use -- <name|all|list> [gap_ms])"
+run = "fnox exec -- node scripts/usage-report.mjs"
+
+[tasks."usage:schema"]
+description = "Apply usage/schema.sql to Turso database (pass DB name as argument)"
+run = "turso db shell {{arg(name='db')}} < usage/schema.sql"

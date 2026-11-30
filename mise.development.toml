@@ -1,0 +1,13 @@
+[env]
+VITE_USAGE_ENDPOINT = "http://127.0.0.1:8788/track"
+ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:8788"
+VITE_USAGE_DEBOUNCE_MS = "3000"
+
+[tasks."dev:pages:dist"]
+description = "Ensure dist/ exists for wrangler pages dev"
+run = "mkdir -p dist"
+
+[tasks."dev:pages"]
+description = "Run local Cloudflare Pages Function (/track) via fnox secrets"
+depends = ["dev:pages:dist"]
+run = "fuser -k 8788/tcp 2>/dev/null || true; fnox exec -- env CLOUDFLARE_INCLUDE_PROCESS_ENV=true npx wrangler pages dev dist --compatibility-date=2025-07-01"

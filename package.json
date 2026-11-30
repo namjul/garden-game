@@ -6,20 +6,27 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "audio:convert": "bash scripts/convert-audio.sh"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.functions.json",
+    "audio:convert": "bash scripts/convert-audio.sh",
+    "usage:report": "node scripts/usage-report.mjs"
   },
   "dependencies": {
-    "three": "^0.174.0"
+    "@evolu/common": "^7.4.0",
+    "@libsql/client": "^0.14.0",
+    "three": "^0.174.0",
+    "ua-parser-js": "^2.0.4"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261119.1",
+    "@types/node": "^22.13.10",
     "@types/three": "^0.174.0",
     "typescript": "^5.8.2",
     "vite": "^6.2.2",
-    "vitest": "^3.0.9"
+    "vitest": "^3.0.9",
+    "wrangler": "^4.25.0"
   }
 }

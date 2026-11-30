@@ -38,6 +38,10 @@ mise exec -- npm run preview
 
 The production output in `dist/` is a self-contained static site using relative asset paths (`base: './'`).
 
+### Usage Tracking & Cloudflare Pages
+
+Optional privacy-preserving usage and score tracking (Turso + Cloudflare Pages Function `/track`) is documented in [docs/usage-tracking.md](docs/usage-tracking.md). Run `./scripts/setup-usage-wizard.sh` for guided Turso and Cloudflare Pages provisioning.
+
 ### Regenerating Audio Assets
 
 Compressed MP3 assets in `public/audio/` are generated from the reference Unity project using `ffmpeg`:

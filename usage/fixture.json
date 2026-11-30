@@ -1,0 +1,27 @@
+{
+  "visitorId": "visitor-fixture-1",
+  "runId": "run-fixture-1",
+  "stats": {
+    "v": 1,
+    "language": "ENG",
+    "retrievalMode": "both",
+    "configuredTrials": 60,
+    "skippedTraining": false,
+    "adaptiveScoring": true,
+    "enforceStartLock": true,
+    "fromSharedSeed": false,
+    "completed": false,
+    "seed": "k7m2p9",
+    "counts": {
+      "trialsCompleted": 4,
+      "alloRecalls": 8,
+      "egoRecalls": 8,
+      "alloPointsSum": 62,
+      "egoPointsSum": 54,
+      "guideOpens": 1,
+      "shareCopies": 0
+    }
+  },
+  "appVersion": "1.0.0",
+  "timestamp": "2026-11-30T12:00:00.000Z"
+}
