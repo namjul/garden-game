@@ -15,7 +15,16 @@ export interface IngestEnv {
 }
 
 export function parseIngestEnv(bindings: unknown): IngestEnv {
-  const parsed = IngestBindingsSchema.fromUnknown(bindings);
+  const record =
+    typeof bindings === 'object' && bindings !== null
+      ? (bindings as Record<string, unknown>)
+      : {};
+
+  const parsed = IngestBindingsSchema.fromUnknown({
+    TURSO_DATABASE_URL: record.TURSO_DATABASE_URL,
+    TURSO_AUTH_TOKEN: record.TURSO_AUTH_TOKEN,
+    ALLOWED_ORIGINS: record.ALLOWED_ORIGINS,
+  });
   if (!parsed.ok) {
     throw new Error(`Invalid ingest environment: ${formatTypeError(parsed.error)}`);
   }

@@ -16,11 +16,13 @@ const schema = readFileSync(join(repoRoot, 'usage/schema.sql'), 'utf8');
 const fixture = readFileSync(join(repoRoot, 'usage/fixture.json'), 'utf8');
 
 describe('parseIngestEnv', () => {
-  it('parses valid bindings and ignores wildcard entries', () => {
+  it('parses valid bindings, ignores extra runtime keys like ASSETS, and strips wildcards', () => {
     const env = parseIngestEnv({
       TURSO_DATABASE_URL: 'libsql://example.turso.io',
       TURSO_AUTH_TOKEN: 'secret-token',
       ALLOWED_ORIGINS: ' https://garden-game.pages.dev , *, http://localhost:5173 ',
+      ASSETS: { fetch: () => new Response() },
+      VITE_USAGE_ENDPOINT: '/track',
     });
     expect(env.allowedOrigins).toEqual(['https://garden-game.pages.dev', 'http://localhost:5173']);
   });
